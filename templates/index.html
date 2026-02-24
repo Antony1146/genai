@@ -1,0 +1,2577 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap"
+      rel="stylesheet" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #0f0f1b;
+        min-height: 100vh;
+        padding: 20px;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* ===== PRELOADER STYLES ===== */
+      #preloader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #0f0f1b;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+        flex-direction: column;
+      }
+
+      #preloader.hide {
+        animation: fadeOutPreloader 0.8s ease-out forwards;
+      }
+
+      @keyframes fadeOutPreloader {
+        from {
+          opacity: 1;
+          visibility: visible;
+        }
+        to {
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+
+      .preloader-spinner {
+        width: 80px;
+        height: 80px;
+        position: relative;
+        margin-bottom: 40px;
+      }
+
+      .preloader-spinner::before {
+        content: "";
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border: 4px solid rgba(0, 245, 255, 0.3);
+        border-top-color: #00f5ff;
+        border-right-color: #9d00ff;
+        border-radius: 50%;
+        animation: spinPrimary 1.2s linear infinite;
+      }
+
+      .preloader-spinner::after {
+        content: "";
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        top: 10px;
+        left: 10px;
+        border: 4px solid rgba(157, 0, 255, 0.3);
+        border-bottom-color: #9d00ff;
+        border-left-color: #00f5ff;
+        border-radius: 50%;
+        animation: spinSecondary 0.8s linear reverse infinite;
+      }
+
+      @keyframes spinPrimary {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes spinSecondary {
+        to {
+          transform: rotate(-360deg);
+        }
+      }
+
+      .preloader-text {
+        color: #eaeaea;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        background: linear-gradient(135deg, #00f5ff, #9d00ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: pulseText 2s ease-in-out infinite;
+      }
+
+      @keyframes pulseText {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.6;
+          transform: scale(1.05);
+        }
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: #0f0f1b;
+        border-radius: 32px;
+        box-shadow: 0 10px 40px rgba(0, 245, 255, 0.15);
+        overflow: hidden;
+        border: 1px solid #39ff14;
+        animation: containerSlideIn 0.9s cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      @keyframes containerSlideIn {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .page {
+        display: none;
+        padding: 45px;
+        animation: pageSlideIn 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      @keyframes pageSlideIn {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .header {
+        background: linear-gradient(135deg, #00f5ff 0%, #9d00ff 100%);
+        color: #0f0f1b;
+        padding: 50px 45px;
+        text-align: center;
+        margin: -45px -45px 45px -45px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .header::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(
+          circle,
+          rgba(157, 0, 255, 0.2) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+        animation: floatOrb 6s ease-in-out infinite;
+      }
+
+      @keyframes floatOrb {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(30px, -30px);
+        }
+      }
+
+      .header h1 {
+        font-size: 2.8em;
+        margin-bottom: 12px;
+        font-weight: 800;
+        letter-spacing: -1px;
+        position: relative;
+        z-index: 1;
+        animation: slideDownFade 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      @keyframes slideDownFade {
+        from {
+          opacity: 0;
+          transform: translateY(-25px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .header p {
+        font-size: 1.15em;
+        opacity: 0.95;
+        position: relative;
+        z-index: 1;
+        animation: slideUpFade 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.1s both;
+      }
+
+      @keyframes slideUpFade {
+        from {
+          opacity: 0;
+          transform: translateY(25px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .role-selector {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 28px;
+        margin: 45px 0;
+      }
+
+      .role-card {
+        background: linear-gradient(135deg, #00f5ff 0%, #9d00ff 100%);
+        color: #0f0f1b;
+        padding: 45px 32px;
+        border-radius: 24px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        position: relative;
+        overflow: hidden;
+        border: 2px solid #39ff14;
+        animation: fadeInUp 0.8s ease-out;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .role-card::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          circle,
+          rgba(57, 255, 20, 0.2) 0%,
+          transparent 70%
+        );
+        animation: shimmerCard 3s infinite;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      @keyframes shimmerCard {
+        0% {
+          transform: translate(0, 0);
+        }
+        100% {
+          transform: translate(60px, 60px);
+        }
+      }
+
+      .role-card:hover::before {
+        opacity: 1;
+      }
+
+      .role-card:hover {
+        transform: translateY(-15px) scale(1.03);
+        box-shadow: 0 25px 50px rgba(0, 245, 255, 0.4);
+        border-color: #39ff14;
+      }
+
+      .role-card:active {
+        transform: translateY(-10px) scale(0.98);
+      }
+
+      .role-card i {
+        font-size: 3.5em;
+        margin-bottom: 20px;
+        display: block;
+        animation: float 3s ease-in-out infinite;
+        position: relative;
+        z-index: 1;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-12px);
+        }
+      }
+
+      .role-card h3 {
+        font-size: 1.6em;
+        margin-bottom: 10px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .role-card p {
+        font-size: 0.95em;
+        opacity: 0.9;
+        line-height: 1.5;
+        position: relative;
+        z-index: 1;
+      }
+
+      .form-group {
+        margin-bottom: 24px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: #eaeaea;
+        font-size: 0.95em;
+        letter-spacing: 0.3px;
+      }
+
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 14px 16px;
+        border: 2px solid #39ff14;
+        border-radius: 12px;
+        font-size: 1em;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: #1a1a2e;
+        font-family: "Inter", sans-serif;
+        color: #eaeaea;
+      }
+
+      .form-group input::placeholder {
+        color: #9d00ff;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus,
+      .form-group textarea:focus {
+        outline: none;
+        border-color: #00f5ff;
+        background: #1a1a2e;
+        box-shadow: 0 0 0 5px rgba(0, 245, 255, 0.2);
+        transform: translateY(-2px);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+      }
+
+      .btn {
+        background: linear-gradient(135deg, #00f5ff 0%, #9d00ff 100%);
+        color: #0f0f1b;
+        padding: 16px 36px;
+        border: none;
+        border-radius: 12px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        width: 100%;
+        margin-top: 24px;
+        position: relative;
+        overflow: hidden;
+        letter-spacing: 0.5px;
+      }
+
+      .btn::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(57, 255, 20, 0.3);
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.6s,
+          height 0.6s;
+        z-index: 0;
+      }
+
+      .btn:hover::before {
+        width: 350px;
+        height: 350px;
+      }
+
+      .btn > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      .btn:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 15px 40px rgba(0, 245, 255, 0.4);
+      }
+
+      .btn:active {
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background: #9d00ff;
+        margin-top: 12px;
+      }
+
+      .btn-secondary:hover {
+        box-shadow: 0 15px 40px rgba(157, 0, 255, 0.4);
+      }
+
+      .btn-danger {
+        background: #ff4444;
+      }
+
+      .btn-danger:hover {
+        box-shadow: 0 15px 40px rgba(255, 68, 68, 0.4);
+      }
+
+      .btn-success {
+        background: #39ff14;
+      }
+
+      .btn-success:hover {
+        box-shadow: 0 15px 40px rgba(57, 255, 20, 0.4);
+      }
+
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 28px;
+        margin: 45px 0;
+      }
+
+      .dashboard-card {
+        background: linear-gradient(135deg, #00f5ff 0%, #9d00ff 100%);
+        color: #0f0f1b;
+        padding: 40px 32px;
+        border-radius: 24px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        border: 2px solid #39ff14;
+        transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        animation: fadeInScale 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      @keyframes fadeInScale {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .dashboard-card::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          circle,
+          rgba(57, 255, 20, 0.2) 0%,
+          transparent 70%
+        );
+        opacity: 0;
+        animation: glow 4s ease-in-out infinite;
+        transition: opacity 0.3s;
+      }
+
+      @keyframes glow {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(25px, -25px);
+        }
+      }
+
+      .dashboard-card:hover::before {
+        opacity: 1;
+      }
+
+      .dashboard-card:hover {
+        transform: translateY(-12px) scale(1.02);
+        box-shadow: 0 25px 50px rgba(0, 245, 255, 0.4);
+        border-color: #39ff14;
+      }
+
+      .dashboard-card h3 {
+        font-size: 2.8em;
+        margin-bottom: 12px;
+        font-weight: 800;
+        position: relative;
+        z-index: 1;
+      }
+
+      .dashboard-card p {
+        font-size: 1.05em;
+        opacity: 0.95;
+        position: relative;
+        z-index: 1;
+      }
+
+      .quiz-list {
+        margin-top: 40px;
+      }
+
+      .quiz-item {
+        background: linear-gradient(
+          135deg,
+          rgba(0, 245, 255, 0.08) 0%,
+          rgba(157, 0, 255, 0.08) 100%
+        );
+        padding: 28px;
+        border-radius: 18px;
+        margin-bottom: 20px;
+        border: 2px solid #39ff14;
+        border-left: 6px solid #00f5ff;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .quiz-item::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          circle,
+          rgba(0, 245, 255, 0.15) 0%,
+          transparent 70%
+        );
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      .quiz-item:hover::before {
+        opacity: 1;
+        animation: shimmerMove 0.6s ease-in-out;
+      }
+
+      @keyframes shimmerMove {
+        0% {
+          transform: translate(-50%, -50%);
+        }
+        100% {
+          transform: translate(0, 0);
+        }
+      }
+
+      .quiz-item:hover {
+        border-left-color: #39ff14;
+        transform: translateX(12px);
+        box-shadow: 0 12px 35px rgba(0, 245, 255, 0.2);
+        border-color: #39ff14;
+      }
+
+      .quiz-item h4 {
+        color: #00f5ff;
+        margin-bottom: 14px;
+        font-size: 1.3em;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+      }
+
+      .question-item {
+        background: linear-gradient(
+          135deg,
+          rgba(0, 245, 255, 0.08) 0%,
+          rgba(157, 0, 255, 0.08) 100%
+        );
+        padding: 28px;
+        border-radius: 18px;
+        margin-bottom: 28px;
+        border: 2px solid #39ff14;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .question-item:hover {
+        border-color: #00f5ff;
+        box-shadow: 0 12px 35px rgba(0, 245, 255, 0.2);
+        transform: translateY(-2px);
+      }
+
+      .question-item h4 {
+        margin-bottom: 20px;
+        color: #eaeaea;
+        font-size: 1.15em;
+        font-weight: 700;
+      }
+
+      .option-group {
+        margin: 14px 0;
+      }
+
+      .student-card h4 {
+        color: #00f5ff;
+        margin-bottom: 12px;
+        font-weight: 700;
+      }
+
+      .student-card p {
+        margin: 6px 0;
+        color: #eaeaea;
+        line-height: 1.6;
+      }
+      .question-item {
+        background: linear-gradient(
+          135deg,
+          rgba(0, 245, 255, 0.08) 0%,
+          rgba(157, 0, 255, 0.08) 100%
+        );
+        padding: 28px;
+        border-radius: 18px;
+        margin-bottom: 28px;
+        border: 2px solid #39ff14;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .question-item:hover {
+        border-color: #00f5ff;
+        box-shadow: 0 12px 35px rgba(0, 245, 255, 0.2);
+        transform: translateY(-2px);
+      }
+
+      .question-item h4 {
+        margin-bottom: 20px;
+        color: #eaeaea;
+        font-size: 1.15em;
+        font-weight: 700;
+      }
+
+      .option-group {
+        margin: 14px 0;
+      }
+
+      .option-group label {
+        display: flex;
+        align-items: center;
+        padding: 16px 18px;
+        background: #1a1a2e;
+        border: 2px solid #39ff14;
+        border-radius: 12px;
+        margin: 8px 0;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-weight: 500;
+        color: #eaeaea;
+      }
+
+      .option-group input[type="radio"] {
+        margin-right: 14px;
+        cursor: pointer;
+        width: 20px;
+        height: 20px;
+        accent-color: #00f5ff;
+        transition: all 0.3s;
+      }
+
+      .option-group label:hover {
+        border-color: #00f5ff;
+        background: rgba(0, 245, 255, 0.1);
+        transform: translateX(8px);
+        box-shadow: 0 4px 12px rgba(0, 245, 255, 0.2);
+      }
+
+      .student-card {
+        background: #1a1a2e;
+        border: 2px solid #39ff14;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+      }
+
+      .student-card:hover {
+        border-color: #00f5ff;
+        box-shadow: 0 12px 35px rgba(0, 245, 255, 0.2);
+        transform: translateY(-4px);
+      }
+
+      .student-card h4 {
+        color: #00f5ff;
+        margin-bottom: 10px;
+      }
+
+      .student-card p {
+        margin: 5px 0;
+        color: #eaeaea;
+      }
+
+      .score-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 24px;
+        font-weight: 700;
+        margin-top: 12px;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+      }
+
+      .score-badge.excellent {
+        background: #39ff14;
+        color: #0f0f1b;
+        box-shadow: 0 4px 12px rgba(57, 255, 20, 0.4);
+      }
+
+      .score-badge.excellent:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(57, 255, 20, 0.5);
+      }
+
+      .score-badge.good {
+        background: #00f5ff;
+        color: #0f0f1b;
+        box-shadow: 0 4px 12px rgba(0, 245, 255, 0.4);
+      }
+
+      .score-badge.good:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(0, 245, 255, 0.5);
+      }
+
+      .score-badge.average {
+        background: #9d00ff;
+        color: #eaeaea;
+        box-shadow: 0 4px 12px rgba(157, 0, 255, 0.4);
+      }
+
+      .score-badge.average:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(157, 0, 255, 0.5);
+      }
+
+      .score-badge.poor {
+        background: #ff4444;
+        color: #eaeaea;
+        box-shadow: 0 4px 12px rgba(255, 68, 68, 0.4);
+      }
+
+      .score-badge.poor:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(255, 68, 68, 0.5);
+      }
+
+      .tab-buttons {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 35px;
+        flex-wrap: wrap;
+      }
+
+      .tab-btn {
+        padding: 12px 26px;
+        background: #1a1a2e;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-weight: 600;
+        color: #eaeaea;
+      }
+
+      .tab-btn:hover {
+        background: #252540;
+        transform: translateY(-2px);
+      }
+
+      .tab-btn.active {
+        background: linear-gradient(135deg, #00f5ff 0%, #9d00ff 100%);
+        color: #0f0f1b;
+        box-shadow: 0 8px 25px rgba(0, 245, 255, 0.4);
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+
+      .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      .logout-btn {
+        position: fixed;
+        top: 25px;
+        right: 25px;
+        background: #ff4444;
+        color: #0f0f1b;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        z-index: 1000;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-weight: 600;
+        letter-spacing: 0.5px;
+      }
+
+      .logout-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(255, 68, 68, 0.4);
+      }
+
+      .user-info {
+        background: linear-gradient(
+          135deg,
+          rgba(0, 245, 255, 0.08) 0%,
+          rgba(157, 0, 255, 0.08) 100%
+        );
+        padding: 24px;
+        border-radius: 16px;
+        margin-bottom: 35px;
+        border: 2px solid #39ff14;
+        animation: slideInDown 0.6s ease-out;
+      }
+
+      .user-info h3 {
+        color: #eaeaea;
+        margin-bottom: 12px;
+        font-size: 1.4em;
+      }
+
+      .user-info p {
+        color: #eaeaea;
+        margin: 0;
+        line-height: 1.8;
+      }
+
+      .question-builder {
+        background: linear-gradient(
+          135deg,
+          rgba(0, 245, 255, 0.08) 0%,
+          rgba(157, 0, 255, 0.08) 100%
+        );
+        padding: 28px;
+        border-radius: 18px;
+        margin-bottom: 24px;
+        border: 2px solid #39ff14;
+        transition: all 0.3s;
+      }
+
+      .question-builder:hover {
+        border-color: #00f5ff;
+      }
+
+      .question-builder h4 {
+        color: #eaeaea;
+        margin-bottom: 20px;
+        font-weight: 700;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 25px;
+        overflow: hidden;
+        border-radius: 12px;
+      }
+
+      table th,
+      table td {
+        padding: 16px;
+        text-align: left;
+      }
+
+      table th {
+        background: linear-gradient(135deg, #00f5ff 0%, #9d00ff 100%);
+        color: #0f0f1b;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+
+      table td {
+        border-bottom: 1px solid #39ff14;
+        color: #eaeaea;
+      }
+
+      table tr:last-child td {
+        border-bottom: none;
+      }
+
+      table tr:hover {
+        background: rgba(0, 245, 255, 0.08);
+      }
+
+      .back-link {
+        color: #00f5ff;
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 28px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .back-link::before {
+        content: "";
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #00f5ff, #9d00ff);
+        transition: width 0.3s ease;
+      }
+
+      .back-link:hover::before {
+        width: 100%;
+      }
+
+      .back-link:hover {
+        color: #39ff14;
+        transform: translateX(-5px);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Preloader -->
+    <div id="preloader">
+      <div class="preloader-spinner"></div>
+      <div class="preloader-text">LOADING</div>
+    </div>
+
+    <div class="container">
+      <!-- Welcome Page -->
+      <div id="welcomePage" class="page active">
+        <div class="header">
+          <h1>🎓 Quiz Management System</h1>
+          <p>Learn, Create, and Excel</p>
+        </div>
+        <div class="role-selector">
+          <div class="role-card" onclick="showPage('registerPage')">
+            <div style="font-size: 3em">📝</div>
+            <h3>Register</h3>
+            <p>Create a new account</p>
+          </div>
+          <div class="role-card" onclick="showPage('loginPage')">
+            <div style="font-size: 3em">🔐</div>
+            <h3>Login</h3>
+            <p>Access your account</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Registration Page -->
+      <div id="registerPage" class="page">
+        <div class="header">
+          <h1>📝 Registration</h1>
+          <p>Choose your role and create an account</p>
+        </div>
+        <a href="#" class="back-link" onclick="showPage('welcomePage')"
+          >&larr; Back to Home</a
+        >
+
+        <div class="role-selector">
+          <div class="role-card" onclick="showRegistrationForm('student')">
+            <div style="font-size: 3em">👨‍🎓</div>
+            <h3>Student</h3>
+            <p>Register as Student</p>
+          </div>
+          <div class="role-card" onclick="showRegistrationForm('staff')">
+            <div style="font-size: 3em">👨‍🏫</div>
+            <h3>Staff</h3>
+            <p>Register as Staff</p>
+          </div>
+          <div class="role-card" onclick="showPage('adminLoginPage')">
+            <div style="font-size: 3em">👨‍💼</div>
+            <h3>Admin</h3>
+            <p>Admin Login</p>
+          </div>
+        </div>
+
+        <!-- Student Registration Form -->
+        <div id="studentRegForm" style="display: none; margin-top: 30px">
+          <h2 style="margin-bottom: 20px; color: #00f5ff">
+            Student Registration
+          </h2>
+          <form onsubmit="registerStudent(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Student Name *</label>
+                <input type="text" id="studentName" required />
+              </div>
+              <div class="form-group">
+                <label>Student ID *</label>
+                <input type="text" id="studentId" required />
+              </div>
+              <div class="form-group">
+                <label>Date of Birth *</label>
+                <input type="date" id="studentDob" required />
+              </div>
+              <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="tel" id="studentPhone" required />
+              </div>
+              <div class="form-group">
+                <label>Department *</label>
+                <select id="studentDept" required>
+                  <option value="">Select Department</option>
+                  <option value="Computer Science">Computer Science</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Mechanical">Mechanical</option>
+                  <option value="Civil">Civil</option>
+                  <option value="Electrical">Electrical</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Year *</label>
+                <select id="studentYear" required>
+                  <option value="">Select Year</option>
+                  <option value="1">First Year</option>
+                  <option value="2">Second Year</option>
+                  <option value="3">Third Year</option>
+                  <option value="4">Fourth Year</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="studentEmail" required />
+              </div>
+              <div class="form-group">
+                <label>Gender *</label>
+                <select id="studentGender" required>
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Password *</label>
+                <input type="password" id="studentPassword" required />
+              </div>
+              <div class="form-group">
+                <label>Confirm Password *</label>
+                <input type="password" id="studentConfirmPassword" required />
+              </div>
+            </div>
+            <button type="submit" class="btn">Register as Student</button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="hideRegistrationForms()">
+              Cancel
+            </button>
+          </form>
+        </div>
+
+        <!-- Staff Registration Form -->
+        <div id="staffRegForm" style="display: none; margin-top: 30px">
+          <h2 style="margin-bottom: 20px; color: #00f5ff">
+            Staff Registration
+          </h2>
+          <form onsubmit="registerStaff(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Staff Name *</label>
+                <input type="text" id="staffName" required />
+              </div>
+              <div class="form-group">
+                <label>Staff ID *</label>
+                <input type="text" id="staffId" required />
+              </div>
+              <div class="form-group">
+                <label>Date of Birth *</label>
+                <input type="date" id="staffDob" required />
+              </div>
+              <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="staffEmail" required />
+              </div>
+              <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="tel" id="staffPhone" required />
+              </div>
+              <div class="form-group">
+                <label>Department *</label>
+                <select id="staffDept" required>
+                  <option value="">Select Department</option>
+                  <option value="Computer Science">Computer Science</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Mechanical">Mechanical</option>
+                  <option value="Civil">Civil</option>
+                  <option value="Electrical">Electrical</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Position *</label>
+                <input type="text" id="staffPosition" required />
+              </div>
+              <div class="form-group">
+                <label>Experience (Years) *</label>
+                <input type="number" id="staffExperience" required />
+              </div>
+              <div class="form-group">
+                <label>Qualification *</label>
+                <input type="text" id="staffQualification" required />
+              </div>
+              <div class="form-group">
+                <label>Password *</label>
+                <input type="password" id="staffPassword" required />
+              </div>
+              <div class="form-group">
+                <label>Confirm Password *</label>
+                <input type="password" id="staffConfirmPassword" required />
+              </div>
+            </div>
+            <button type="submit" class="btn">Register as Staff</button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="hideRegistrationForms()">
+              Cancel
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Login Page -->
+      <div id="loginPage" class="page">
+        <div class="header">
+          <h1>🔐 Login</h1>
+          <p>Access your account</p>
+        </div>
+        <a href="#" class="back-link" onclick="showPage('welcomePage')"
+          >&larr; Back to Home</a
+        >
+
+        <div class="role-selector">
+          <div class="role-card" onclick="showLoginForm('student')">
+            <div style="font-size: 3em">👨‍🎓</div>
+            <h3>Student</h3>
+            <p>Student Login</p>
+          </div>
+          <div class="role-card" onclick="showLoginForm('staff')">
+            <div style="font-size: 3em">👨‍🏫</div>
+            <h3>Staff</h3>
+            <p>Staff Login</p>
+          </div>
+          <div class="role-card" onclick="showPage('adminLoginPage')">
+            <div style="font-size: 3em">👨‍💼</div>
+            <h3>Admin</h3>
+            <p>Admin Login</p>
+          </div>
+        </div>
+
+        <!-- Student Login Form -->
+        <div id="studentLoginForm" style="display: none; margin-top: 30px">
+          <h2 style="margin-bottom: 20px; color: #00f5ff">Student Login</h2>
+          <form onsubmit="loginStudent(event)">
+            <div class="form-group">
+              <label>Email *</label>
+              <input type="email" id="studentLoginEmail" required />
+            </div>
+            <div class="form-group">
+              <label>Password *</label>
+              <input type="password" id="studentLoginPassword" required />
+            </div>
+            <button type="submit" class="btn">Login</button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="hideLoginForms()">
+              Cancel
+            </button>
+          </form>
+        </div>
+
+        <!-- Staff Login Form -->
+        <div id="staffLoginForm" style="display: none; margin-top: 30px">
+          <h2 style="margin-bottom: 20px; color: #00f5ff">Staff Login</h2>
+          <form onsubmit="loginStaff(event)">
+            <div class="form-group">
+              <label>Email *</label>
+              <input type="email" id="staffLoginEmail" required />
+            </div>
+            <div class="form-group">
+              <label>Password *</label>
+              <input type="password" id="staffLoginPassword" required />
+            </div>
+            <button type="submit" class="btn">Login</button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="hideLoginForms()">
+              Cancel
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Admin Login Page -->
+      <div id="adminLoginPage" class="page">
+        <div class="header">
+          <h1>👨‍💼 Admin Login</h1>
+          <p>Administrator Access</p>
+        </div>
+        <a href="#" class="back-link" onclick="showPage('welcomePage')"
+          >&larr; Back to Home</a
+        >
+
+        <form
+          onsubmit="loginAdmin(event)"
+          style="max-width: 500px; margin: 30px auto">
+          <div class="form-group">
+            <label>Admin Email *</label>
+            <input type="email" id="adminLoginEmail" required />
+          </div>
+          <div class="form-group">
+            <label>Admin Password *</label>
+            <input type="password" id="adminLoginPassword" required />
+          </div>
+          <button type="submit" class="btn">Login as Admin</button>
+        </form>
+      </div>
+
+      <!-- Student Dashboard -->
+      <div id="studentDashboard" class="page">
+        <button class="logout-btn" onclick="logout()">Logout</button>
+        <div class="header">
+          <h1>👨‍🎓 Student Dashboard</h1>
+          <p>Welcome back!</p>
+        </div>
+
+        <div class="user-info" id="studentInfo"></div>
+
+        <div class="dashboard-grid">
+          <div class="dashboard-card">
+            <h3 id="availableQuizzesCount">0</h3>
+            <p>Available Quizzes</p>
+          </div>
+          <div class="dashboard-card">
+            <h3 id="completedQuizzesCount">0</h3>
+            <p>Completed Quizzes</p>
+          </div>
+          <div class="dashboard-card">
+            <h3 id="averageScore">0%</h3>
+            <p>Average Score</p>
+          </div>
+        </div>
+
+        <h2 style="margin-top: 40px; color: #00f5ff">Available Quizzes</h2>
+        <div id="studentQuizList" class="quiz-list"></div>
+      </div>
+
+      <!-- Quiz Taking Page -->
+      <div id="quizTakingPage" class="page">
+        <button class="logout-btn" onclick="logout()">Logout</button>
+        <div class="header">
+          <h1>📝 Take Quiz</h1>
+          <p id="quizTakingTitle"></p>
+        </div>
+
+        <a href="#" class="back-link" onclick="backToStudentDashboard()"
+          >&larr; Back to Dashboard</a
+        >
+
+        <div id="quizQuestionsContainer"></div>
+        <button class="btn btn-success" onclick="submitQuiz()">
+          Submit Quiz
+        </button>
+      </div>
+
+      <!-- Staff Dashboard -->
+      <div id="staffDashboard" class="page">
+        <button class="logout-btn" onclick="logout()">Logout</button>
+        <div class="header">
+          <h1>👨‍🏫 Staff Dashboard</h1>
+          <p>Manage Quizzes and Students</p>
+        </div>
+
+        <div class="user-info" id="staffInfo"></div>
+
+        <!-- AI Teacher Assistant Panel -->
+        <div
+          class="ai-teacher"
+          style="
+            background: #f8fbff;
+            padding: 16px;
+            border-radius: 10px;
+            margin: 20px 0;
+          ">
+          <h3 style="margin: 0 0 8px 0; color: #00f5ff">
+            AI Teacher Assistant
+          </h3>
+          <p style="margin: 0 0 10px 0; color: #9d00ff">
+            Enter a topic and the assistant will generate teaching/assessment
+            questions you can review, add to a quiz, or save directly.
+          </p>
+          <div
+            style="
+              display: flex;
+              gap: 8px;
+              flex-wrap: wrap;
+              align-items: center;
+            ">
+            <input
+              id="aiTopic"
+              type="text"
+              placeholder="Topic (e.g. Binary Search)"
+              style="
+                flex: 1;
+                padding: 10px;
+                border-radius: 8px;
+                border: 1px solid #e0e0e0;
+              " />
+            <input
+              id="aiTeachNum"
+              type="number"
+              value="5"
+              min="1"
+              max="30"
+              style="
+                width: 90px;
+                padding: 8px;
+                border-radius: 6px;
+                border: 1px solid #e0e0e0;
+              " />
+            <select
+              id="aiTeachDifficulty"
+              style="
+                padding: 8px;
+                border-radius: 6px;
+                border: 1px solid #e0e0e0;
+              ">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+            <button
+              class="btn"
+              style="width: auto"
+              onclick="generateTeachingAssistant()">
+              Generate
+            </button>
+          </div>
+          <div
+            id="aiTeacherResponse"
+            style="margin-top: 12px; color: #eaeaea"></div>
+          <div id="aiTeacherResults" style="margin-top: 12px"></div>
+        </div>
+
+        <div class="tab-buttons">
+          <button
+            class="tab-btn active"
+            onclick="switchTab('createQuiz', event)">
+            Create Quiz
+          </button>
+          <button class="tab-btn" onclick="switchTab('myQuizzes', event)">
+            My Quizzes
+          </button>
+          <button
+            class="tab-btn"
+            onclick="switchTab('studentPerformance', event)">
+            Student Performance
+          </button>
+        </div>
+
+        <!-- Create Quiz Tab -->
+        <div id="createQuizTab" class="tab-content active">
+          <h2 style="color: #00f5ff; margin-bottom: 20px">Create New Quiz</h2>
+          <form onsubmit="createQuiz(event)">
+            <div class="form-group">
+              <label>Quiz Title *</label>
+              <input type="text" id="quizTitle" required />
+            </div>
+            <div class="form-group">
+              <label>Quiz Description *</label>
+              <textarea id="quizDescription" rows="3" required></textarea>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Department *</label>
+                <select id="quizDepartment" required>
+                  <option value="">Select Department</option>
+                  <option value="Computer Science">Computer Science</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Mechanical">Mechanical</option>
+                  <option value="Civil">Civil</option>
+                  <option value="Electrical">Electrical</option>
+                  <option value="All">All Departments</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Duration (minutes) *</label>
+                <input type="number" id="quizDuration" required />
+              </div>
+            </div>
+
+            <h3 style="margin: 30px 0 20px; color: #00f5ff">Add Questions</h3>
+            <div id="questionsContainer"></div>
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="addQuestion()">
+              + Add Question
+            </button>
+            <button type="submit" class="btn">Create Quiz</button>
+          </form>
+        </div>
+
+        <!-- My Quizzes Tab -->
+        <div id="myQuizzesTab" class="tab-content">
+          <h2 style="color: #00f5ff; margin-bottom: 20px">
+            My Created Quizzes
+          </h2>
+          <div id="staffQuizList"></div>
+        </div>
+
+        <!-- Student Performance Tab -->
+        <div id="studentPerformanceTab" class="tab-content">
+          <h2 style="color: #00f5ff; margin-bottom: 20px">
+            Student Performance
+          </h2>
+          <div id="performanceContainer"></div>
+        </div>
+      </div>
+
+      <!-- Admin Dashboard -->
+      <div id="adminDashboard" class="page">
+        <button class="logout-btn" onclick="logout()">Logout</button>
+        <div class="header">
+          <h1>👨‍💼 Admin Dashboard</h1>
+          <p>System Overview</p>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="dashboard-card">
+            <h3 id="totalStudents">0</h3>
+            <p>Total Students</p>
+          </div>
+          <div class="dashboard-card">
+            <h3 id="totalStaff">0</h3>
+            <p>Total Staff</p>
+          </div>
+          <div class="dashboard-card">
+            <h3 id="totalQuizzes">0</h3>
+            <p>Total Quizzes</p>
+          </div>
+          <div class="dashboard-card">
+            <h3 id="totalAttempts">0</h3>
+            <p>Quiz Attempts</p>
+          </div>
+        </div>
+
+        <div class="tab-buttons">
+          <button
+            class="tab-btn active"
+            onclick="switchAdminTab('quizzes', event)">
+            All Quizzes
+          </button>
+          <button class="tab-btn" onclick="switchAdminTab('students', event)">
+            Students
+          </button>
+          <button class="tab-btn" onclick="switchAdminTab('staff', event)">
+            Staff
+          </button>
+          <button class="tab-btn" onclick="switchAdminTab('attempts', event)">
+            Quiz Attempts
+          </button>
+        </div>
+
+        <!-- Quizzes Tab -->
+        <div id="adminQuizzesTab" class="tab-content active">
+          <h2 style="color: #00f5ff; margin-top: 30px">All Quizzes</h2>
+          <div id="adminQuizList"></div>
+        </div>
+
+        <!-- Students Tab -->
+        <div id="adminStudentsTab" class="tab-content">
+          <h2 style="color: #00f5ff; margin-top: 30px">Registered Students</h2>
+          <div id="adminStudentList"></div>
+        </div>
+
+        <!-- Staff Tab -->
+        <div id="adminStaffTab" class="tab-content">
+          <h2 style="color: #00f5ff; margin-top: 30px">Registered Staff</h2>
+          <div id="adminStaffList"></div>
+        </div>
+
+        <!-- Attempts Tab -->
+        <div id="adminAttemptsTab" class="tab-content">
+          <h2 style="color: #00f5ff; margin-top: 30px">Quiz Attempts</h2>
+          <div id="adminAttemptsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ===== PRELOADER =====
+      function hidePreloader() {
+        const preloader = document.getElementById("preloader");
+        if (preloader) {
+          preloader.classList.add("hide");
+          setTimeout(() => {
+            preloader.style.display = "none";
+          }, 800);
+        }
+      }
+
+      // Hide preloader on page load
+      window.addEventListener("load", () => {
+        setTimeout(hidePreloader, 300);
+      });
+
+      // Data Storage
+      let students = JSON.parse(localStorage.getItem("students")) || [];
+      let staff = JSON.parse(localStorage.getItem("staff")) || [];
+      let quizzes = JSON.parse(localStorage.getItem("quizzes")) || [];
+      let quizAttempts = JSON.parse(localStorage.getItem("quizAttempts")) || [];
+      let currentUser = null;
+      let currentQuiz = null;
+      let questionCount = 0;
+
+      // Admin credentials (hardcoded)
+      const ADMIN_EMAIL = "admin@quiz.com";
+      const ADMIN_PASSWORD = "admin123";
+
+      // Page Navigation
+      function showPage(pageId) {
+        document.querySelectorAll(".page").forEach((page) => {
+          page.classList.remove("active");
+        });
+        document.getElementById(pageId).classList.add("active");
+      }
+
+      // Registration Functions
+      function showRegistrationForm(role) {
+        hideRegistrationForms();
+        if (role === "student") {
+          document.getElementById("studentRegForm").style.display = "block";
+        } else if (role === "staff") {
+          document.getElementById("staffRegForm").style.display = "block";
+        }
+      }
+
+      function hideRegistrationForms() {
+        document.getElementById("studentRegForm").style.display = "none";
+        document.getElementById("staffRegForm").style.display = "none";
+      }
+
+      async function registerStudent(event) {
+        event.preventDefault();
+        const password = document.getElementById("studentPassword").value;
+        const confirmPassword = document.getElementById(
+          "studentConfirmPassword",
+        ).value;
+        if (password !== confirmPassword) {
+          alert("Passwords do not match!");
+          return;
+        }
+        const payload = {
+          studentName: document.getElementById("studentName").value,
+          studentId: document.getElementById("studentId").value,
+          studentDob: document.getElementById("studentDob").value,
+          studentPhone: document.getElementById("studentPhone").value,
+          studentDept: document.getElementById("studentDept").value,
+          studentYear: document.getElementById("studentYear").value,
+          studentEmail: document.getElementById("studentEmail").value,
+          studentGender: document.getElementById("studentGender").value,
+          studentPassword: password,
+          studentConfirmPassword: confirmPassword,
+        };
+        try {
+          const res = await fetch("/register_student", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            alert(data.message || "Student registered successfully!");
+            event.target.reset();
+            hideRegistrationForms();
+            showPage("loginPage");
+          } else {
+            alert(data.message || "Student registration failed");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Error registering student");
+        }
+      }
+
+      async function registerStaff(event) {
+        event.preventDefault();
+        const password = document.getElementById("staffPassword").value;
+        const confirmPassword = document.getElementById(
+          "staffConfirmPassword",
+        ).value;
+        if (password !== confirmPassword) {
+          alert("Passwords do not match!");
+          return;
+        }
+        const payload = {
+          staffName: document.getElementById("staffName").value,
+          staffId: document.getElementById("staffId").value,
+          staffDob: document.getElementById("staffDob").value,
+          staffEmail: document.getElementById("staffEmail").value,
+          staffPhone: document.getElementById("staffPhone").value,
+          staffDept: document.getElementById("staffDept").value,
+          staffPosition: document.getElementById("staffPosition").value,
+          staffExperience: document.getElementById("staffExperience").value,
+          staffQualification:
+            document.getElementById("staffQualification").value,
+          staffPassword: password,
+          staffConfirmPassword: confirmPassword,
+        };
+        try {
+          const res = await fetch("/register_staff", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            alert(data.message || "Staff registered successfully!");
+            event.target.reset();
+            hideRegistrationForms();
+            showPage("loginPage");
+          } else {
+            alert(data.message || "Staff registration failed");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Error registering staff");
+        }
+      }
+
+      // Login Functions
+      function showLoginForm(role) {
+        hideLoginForms();
+        if (role === "student") {
+          document.getElementById("studentLoginForm").style.display = "block";
+        } else if (role === "staff") {
+          document.getElementById("staffLoginForm").style.display = "block";
+        }
+      }
+
+      function hideLoginForms() {
+        document.getElementById("studentLoginForm").style.display = "none";
+        document.getElementById("staffLoginForm").style.display = "none";
+      }
+
+      async function loginStudent(event) {
+        event.preventDefault();
+        const email = document.getElementById("studentLoginEmail").value;
+        const password = document.getElementById("studentLoginPassword").value;
+        try {
+          const res = await fetch("/login_student", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              studentLoginEmail: email,
+              studentLoginPassword: password,
+            }),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            const u = data.user;
+            currentUser = {
+              id: u.id,
+              name: u.first_name,
+              role: u.role,
+              studentId: u.student_id,
+              department: u.department,
+              phone: u.phone,
+              email: u.email,
+              gender: u.gender,
+              year: u.year,
+            };
+            sessionStorage.setItem("currentUser", JSON.stringify(currentUser));
+            loadStudentDashboard();
+            showPage("studentDashboard");
+          } else {
+            alert(data.message || "Invalid credentials!");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Login error");
+        }
+      }
+
+      async function loginStaff(event) {
+        event.preventDefault();
+        const email = document.getElementById("staffLoginEmail").value;
+        const password = document.getElementById("staffLoginPassword").value;
+        try {
+          const res = await fetch("/login_staff", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              staffLoginEmail: email,
+              staffLoginPassword: password,
+            }),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            const u = data.user;
+            currentUser = {
+              id: u.id,
+              name: u.first_name,
+              role: u.role,
+              staffId: u.staff_id,
+              department: u.department,
+              phone: u.phone,
+              email: u.email,
+              qualification: u.qualification,
+              experience: u.experience,
+            };
+            sessionStorage.setItem("currentUser", JSON.stringify(currentUser));
+            loadStaffDashboard();
+            showPage("staffDashboard");
+          } else {
+            alert(data.message || "Invalid credentials!");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Login error");
+        }
+      }
+
+      async function loginAdmin(event) {
+        event.preventDefault();
+        const email = document.getElementById("adminLoginEmail").value;
+        const password = document.getElementById("adminLoginPassword").value;
+        try {
+          const res = await fetch("/login_admin", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              adminLoginEmail: email,
+              adminLoginPassword: password,
+            }),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            const u = data.user;
+            currentUser = {
+              role: "admin",
+              name: u.email,
+              id: u.id,
+              email: u.email,
+            };
+            sessionStorage.setItem("currentUser", JSON.stringify(currentUser));
+            loadAdminDashboard();
+            showPage("adminDashboard");
+          } else {
+            alert(data.message || "Invalid admin credentials!");
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Login error");
+        }
+      }
+
+      function logout() {
+        currentUser = null;
+        showPage("welcomePage");
+      }
+
+      // Student Dashboard
+      function loadStudentDashboard() {
+        const yearDisplay = currentUser.year ? `Year ${currentUser.year}` : "";
+        document.getElementById("studentInfo").innerHTML = `
+                <h3>Welcome, ${currentUser.name}!</h3>
+                <p><strong>Student ID:</strong> ${currentUser.studentId} | <strong>Department:</strong> ${currentUser.department} ${yearDisplay ? "| <strong>Year:</strong> " + yearDisplay : ""}</p>
+            `;
+
+        const availableQuizzes = quizzes.filter(
+          (q) =>
+            q.department === currentUser.department || q.department === "All",
+        );
+
+        const studentAttempts = quizAttempts.filter(
+          (a) => a.studentId === currentUser.id,
+        );
+        const completedQuizIds = studentAttempts.map((a) => a.quizId);
+
+        document.getElementById("availableQuizzesCount").textContent =
+          availableQuizzes.length;
+        document.getElementById("completedQuizzesCount").textContent =
+          studentAttempts.length;
+
+        let avgScore = 0;
+        if (studentAttempts.length > 0) {
+          const totalScore = studentAttempts.reduce(
+            (sum, a) => sum + a.score,
+            0,
+          );
+          avgScore = (totalScore / studentAttempts.length).toFixed(1);
+        }
+        document.getElementById("averageScore").textContent = avgScore + "%";
+
+        let quizListHtml = "";
+        availableQuizzes.forEach((quiz) => {
+          const attempted = completedQuizIds.includes(quiz.id);
+          const attempt = studentAttempts.find((a) => a.quizId === quiz.id);
+
+          quizListHtml += `
+                    <div class="quiz-item">
+                        <h4>${quiz.title}</h4>
+                        <p>${quiz.description}</p>
+                        <p><strong>Department:</strong> ${quiz.department} | <strong>Duration:</strong> ${quiz.duration} minutes | <strong>Questions:</strong> ${quiz.questions.length}</p>
+                        <p><strong>Created by:</strong> ${quiz.createdBy}</p>
+                        ${
+                          attempted ?
+                            `<p class="score-badge ${getScoreClass(attempt.score)}">Completed - Score: ${attempt.score}%</p>`
+                          : `<button class="btn" onclick="startQuiz('${quiz.id}')">Start Quiz</button>`
+                        }
+                    </div>
+                `;
+        });
+
+        document.getElementById("studentQuizList").innerHTML =
+          quizListHtml || "<p>No quizzes available for your department.</p>";
+      }
+
+      function startQuiz(quizId) {
+        currentQuiz = quizzes.find((q) => q.id === quizId);
+        document.getElementById("quizTakingTitle").textContent =
+          currentQuiz.title;
+
+        let questionsHtml = "";
+        currentQuiz.questions.forEach((q, index) => {
+          questionsHtml += `
+                    <div class="question-item">
+                        <h4>Question ${index + 1}: ${q.question}</h4>
+                        <div class="option-group">
+                            ${q.options
+                              .map(
+                                (opt, optIndex) => `
+                                <label>
+                                    <input type="radio" name="question${index}" value="${optIndex}">
+                                    ${opt}
+                                </label>
+                            `,
+                              )
+                              .join("")}
+                        </div>
+                    </div>
+                `;
+        });
+
+        document.getElementById("quizQuestionsContainer").innerHTML =
+          questionsHtml;
+        showPage("quizTakingPage");
+      }
+
+      function submitQuiz() {
+        let score = 0;
+        const totalQuestions = currentQuiz.questions.length;
+
+        currentQuiz.questions.forEach((q, index) => {
+          const selected = document.querySelector(
+            `input[name="question${index}"]:checked`,
+          );
+          if (selected && parseInt(selected.value) === q.correctAnswer) {
+            score++;
+          }
+        });
+
+        const percentage = ((score / totalQuestions) * 100).toFixed(1);
+
+        const attempt = {
+          id: "ATT" + Date.now(),
+          quizId: currentQuiz.id,
+          quizTitle: currentQuiz.title,
+          studentId: currentUser.id,
+          studentName: currentUser.name,
+          studentDepartment: currentUser.department,
+          score: parseFloat(percentage),
+          totalQuestions: totalQuestions,
+          correctAnswers: score,
+          date: new Date().toISOString(),
+        };
+
+        quizAttempts.push(attempt);
+        localStorage.setItem("quizAttempts", JSON.stringify(quizAttempts));
+
+        alert(
+          `Quiz submitted! Your score: ${percentage}% (${score}/${totalQuestions})`,
+        );
+        loadStudentDashboard();
+        showPage("studentDashboard");
+      }
+
+      function backToStudentDashboard() {
+        loadStudentDashboard();
+        showPage("studentDashboard");
+      }
+
+      // Staff Dashboard
+      function loadStaffDashboard() {
+        document.getElementById("staffInfo").innerHTML = `
+                <h3>Welcome, ${currentUser.name}!</h3>
+                <p><strong>Staff ID:</strong> ${currentUser.staffId} | <strong>Department:</strong> ${currentUser.department}</p>
+            `;
+
+        questionCount = 0;
+        document.getElementById("questionsContainer").innerHTML = "";
+        loadStaffQuizzes();
+        loadStudentPerformance();
+      }
+
+      function switchTab(tabName, e) {
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((content) => content.classList.remove("active"));
+
+        const trigger =
+          e && (e.currentTarget || e.target) ?
+            e.currentTarget || e.target
+          : document.querySelector(`.tab-btn[onclick*="${tabName}"]`);
+        if (trigger) trigger.classList.add("active");
+        const tabEl = document.getElementById(tabName + "Tab");
+        if (tabEl) tabEl.classList.add("active");
+
+        if (tabName === "myQuizzes") {
+          loadStaffQuizzes();
+        } else if (tabName === "studentPerformance") {
+          loadStudentPerformance();
+        }
+      }
+
+      function addQuestion() {
+        questionCount++;
+        const container = document.getElementById("questionsContainer");
+        const questionDiv = document.createElement("div");
+        questionDiv.className = "question-builder";
+        questionDiv.innerHTML = `
+                <h4>Question ${questionCount}</h4>
+                <div class="form-group">
+                    <label>Question Text *</label>
+                    <textarea class="question-text" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Option 1 *</label>
+                    <input type="text" class="option" required>
+                </div>
+                <div class="form-group">
+                    <label>Option 2 *</label>
+                    <input type="text" class="option" required>
+                </div>
+                <div class="form-group">
+                    <label>Option 3 *</label>
+                    <input type="text" class="option" required>
+                </div>
+                <div class="form-group">
+                    <label>Option 4 *</label>
+                    <input type="text" class="option" required>
+                </div>
+                <div class="form-group">
+                    <label>Correct Answer *</label>
+                    <select class="correct-answer" required>
+                        <option value="">Select Correct Answer</option>
+                        <option value="0">Option 1</option>
+                        <option value="1">Option 2</option>
+                        <option value="2">Option 3</option>
+                        <option value="3">Option 4</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-danger" onclick="this.parentElement.remove(); renumberQuestions()">Remove Question</button>
+            `;
+        container.appendChild(questionDiv);
+      }
+
+      function renumberQuestions() {
+        const questions = document.querySelectorAll(".question-builder");
+        questions.forEach((q, index) => {
+          q.querySelector("h4").textContent = `Question ${index + 1}`;
+        });
+        questionCount = questions.length;
+      }
+
+      function createQuiz(event) {
+        event.preventDefault();
+
+        const questionElements = document.querySelectorAll(".question-builder");
+        if (questionElements.length === 0) {
+          alert("Please add at least one question!");
+          return;
+        }
+
+        const questions = [];
+        questionElements.forEach((qElem) => {
+          const options = Array.from(qElem.querySelectorAll(".option")).map(
+            (opt) => opt.value,
+          );
+          questions.push({
+            question: qElem.querySelector(".question-text").value,
+            options: options,
+            correctAnswer: parseInt(
+              qElem.querySelector(".correct-answer").value,
+            ),
+          });
+        });
+
+        const quiz = {
+          id: "QZ" + Date.now(),
+          title: document.getElementById("quizTitle").value,
+          description: document.getElementById("quizDescription").value,
+          department: document.getElementById("quizDepartment").value,
+          duration: document.getElementById("quizDuration").value,
+          questions: questions,
+          createdBy: currentUser.name,
+          createdById: currentUser.id,
+          createdAt: new Date().toISOString(),
+        };
+
+        quizzes.push(quiz);
+        localStorage.setItem("quizzes", JSON.stringify(quizzes));
+
+        alert("Quiz created successfully!");
+        event.target.reset();
+        questionCount = 0;
+        document.getElementById("questionsContainer").innerHTML = "";
+        loadStaffQuizzes();
+        switchTab("myQuizzes");
+      }
+
+      function loadStaffQuizzes() {
+        const staffQuizzes = quizzes.filter(
+          (q) => q.createdById === currentUser.id,
+        );
+
+        let html = "";
+        staffQuizzes.forEach((quiz) => {
+          const attempts = quizAttempts.filter((a) => a.quizId === quiz.id);
+          html += `
+                    <div class="quiz-item">
+                        <h4>${quiz.title}</h4>
+                        <p>${quiz.description}</p>
+                        <p><strong>Department:</strong> ${quiz.department} | <strong>Questions:</strong> ${quiz.questions.length} | <strong>Attempts:</strong> ${attempts.length}</p>
+                        <p><strong>Created:</strong> ${new Date(quiz.createdAt).toLocaleString()}</p>
+                    </div>
+                `;
+        });
+
+        document.getElementById("staffQuizList").innerHTML =
+          html || "<p>You haven't created any quizzes yet.</p>";
+      }
+
+      function loadStudentPerformance() {
+        const staffQuizzes = quizzes.filter(
+          (q) => q.createdById === currentUser.id,
+        );
+        const staffQuizIds = staffQuizzes.map((q) => q.id);
+        const relevantAttempts = quizAttempts.filter((a) =>
+          staffQuizIds.includes(a.quizId),
+        );
+
+        let html = "<h3>Student Results</h3>";
+
+        if (relevantAttempts.length === 0) {
+          html += "<p>No students have attempted your quizzes yet.</p>";
+        } else {
+          relevantAttempts.forEach((attempt) => {
+            html += `
+                        <div class="student-card">
+                            <h4>${attempt.studentName}</h4>
+                            <p><strong>Quiz:</strong> ${attempt.quizTitle}</p>
+                            <p><strong>Department:</strong> ${attempt.studentDepartment}</p>
+                            <p><strong>Score:</strong> ${attempt.correctAnswers}/${attempt.totalQuestions} (${attempt.score}%)</p>
+                            <p><strong>Date:</strong> ${new Date(attempt.date).toLocaleString()}</p>
+                            <span class="score-badge ${getScoreClass(attempt.score)}">
+                                ${getPerformanceText(attempt.score)}
+                            </span>
+                        </div>
+                    `;
+          });
+        }
+
+        document.getElementById("performanceContainer").innerHTML = html;
+      }
+
+      // Admin Dashboard
+      async function loadAdminDashboard() {
+        // Fetch real data from backend
+        try {
+          const [studentsRes, staffRes] = await Promise.all([
+            fetch("/api/admin/students"),
+            fetch("/api/admin/staff"),
+          ]);
+
+          const studentsData = await studentsRes.json();
+          const staffData = await staffRes.json();
+
+          const studentsFromDB =
+            studentsData.success ? studentsData.students : [];
+          const staffFromDB = staffData.success ? staffData.staff : [];
+
+          document.getElementById("totalStudents").textContent =
+            studentsFromDB.length;
+          document.getElementById("totalStaff").textContent =
+            staffFromDB.length;
+          document.getElementById("totalQuizzes").textContent = quizzes.length;
+          document.getElementById("totalAttempts").textContent =
+            quizAttempts.length;
+
+          loadAdminQuizzes();
+          loadAdminStudents(studentsFromDB);
+          loadAdminStaff(staffFromDB);
+          loadAdminAttempts();
+        } catch (error) {
+          console.error("Error loading admin dashboard:", error);
+          alert("Error loading dashboard data. Please try again.");
+        }
+      }
+
+      async function switchAdminTab(tabName, e) {
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((content) => content.classList.remove("active"));
+
+        const trigger =
+          e && (e.currentTarget || e.target) ?
+            e.currentTarget || e.target
+          : document.querySelector(`.tab-btn[onclick*="${tabName}"]`);
+        if (trigger) trigger.classList.add("active");
+        const adminTabId =
+          "admin" + tabName.charAt(0).toUpperCase() + tabName.slice(1) + "Tab";
+        const adminTabEl = document.getElementById(adminTabId);
+        if (adminTabEl) adminTabEl.classList.add("active");
+
+        // Reload data when switching to students or staff tabs
+        if (tabName === "students") {
+          try {
+            const res = await fetch("/api/admin/students");
+            const data = await res.json();
+            if (data.success) {
+              loadAdminStudents(data.students);
+            }
+          } catch (error) {
+            console.error("Error loading students:", error);
+          }
+        } else if (tabName === "staff") {
+          try {
+            const res = await fetch("/api/admin/staff");
+            const data = await res.json();
+            if (data.success) {
+              loadAdminStaff(data.staff);
+            }
+          } catch (error) {
+            console.error("Error loading staff:", error);
+          }
+        }
+      }
+
+      function loadAdminQuizzes() {
+        let html = "";
+        quizzes.forEach((quiz) => {
+          const attempts = quizAttempts.filter((a) => a.quizId === quiz.id);
+          html += `
+                    <div class="quiz-item">
+                        <h4>${quiz.title}</h4>
+                        <p>${quiz.description}</p>
+                        <p><strong>Created by:</strong> ${quiz.createdBy} | <strong>Department:</strong> ${quiz.department}</p>
+                        <p><strong>Questions:</strong> ${quiz.questions.length} | <strong>Attempts:</strong> ${attempts.length}</p>
+                        <p><strong>Created:</strong> ${new Date(quiz.createdAt).toLocaleString()}</p>
+                    </div>
+                `;
+        });
+        document.getElementById("adminQuizList").innerHTML =
+          html || "<p>No quizzes created yet.</p>";
+      }
+
+      function loadAdminStudents(studentsFromDB) {
+        if (!studentsFromDB || studentsFromDB.length === 0) {
+          document.getElementById("adminStudentList").innerHTML =
+            "<p>No students registered yet.</p>";
+          return;
+        }
+
+        let html =
+          "<table><tr><th>Student ID</th><th>Name</th><th>Department</th><th>Year</th><th>Gender</th><th>Email</th><th>Phone</th><th>Registered Date</th></tr>";
+        studentsFromDB.forEach((student) => {
+          const fullName = student.first_name;
+          const registeredDate = new Date(
+            student.created_at,
+          ).toLocaleDateString();
+          const year = student.year ? `Year ${student.year}` : "N/A";
+          const gender = student.gender || "N/A";
+          html += `
+                    <tr>
+                        <td>${student.student_id}</td>
+                        <td>${fullName}</td>
+                        <td>${student.department}</td>
+                        <td>${year}</td>
+                        <td>${gender}</td>
+                        <td>${student.email}</td>
+                        <td>${student.phone}</td>
+                        <td>${registeredDate}</td>
+                    </tr>
+                `;
+        });
+        html += "</table>";
+        document.getElementById("adminStudentList").innerHTML = html;
+      }
+
+      function loadAdminStaff(staffFromDB) {
+        if (!staffFromDB || staffFromDB.length === 0) {
+          document.getElementById("adminStaffList").innerHTML =
+            "<p>No staff registered yet.</p>";
+          return;
+        }
+
+        let html =
+          "<table><tr><th>Staff ID</th><th>Name</th><th>Department</th><th>Qualification</th><th>Experience</th><th>Email</th><th>Phone</th><th>Registered Date</th></tr>";
+        staffFromDB.forEach((staffMember) => {
+          const fullName = staffMember.first_name;
+          const registeredDate = new Date(
+            staffMember.created_at,
+          ).toLocaleDateString();
+          const qualification = staffMember.qualification || "N/A";
+          const experience =
+            staffMember.experience ? `${staffMember.experience} years` : "N/A";
+          html += `
+                    <tr>
+                        <td>${staffMember.staff_id}</td>
+                        <td>${fullName}</td>
+                        <td>${staffMember.department}</td>
+                        <td>${qualification}</td>
+                        <td>${experience}</td>
+                        <td>${staffMember.email}</td>
+                        <td>${staffMember.phone}</td>
+                        <td>${registeredDate}</td>
+                    </tr>
+                `;
+        });
+        html += "</table>";
+        document.getElementById("adminStaffList").innerHTML = html;
+      }
+
+      function loadAdminAttempts() {
+        let html =
+          "<table><tr><th>Student</th><th>Quiz</th><th>Score</th><th>Date</th><th>Department</th></tr>";
+        quizAttempts.forEach((attempt) => {
+          html += `
+                    <tr>
+                        <td>${attempt.studentName}</td>
+                        <td>${attempt.quizTitle}</td>
+                        <td><span class="score-badge ${getScoreClass(attempt.score)}">${attempt.score}%</span></td>
+                        <td>${new Date(attempt.date).toLocaleString()}</td>
+                        <td>${attempt.studentDepartment}</td>
+                    </tr>
+                `;
+        });
+        html += "</table>";
+        document.getElementById("adminAttemptsList").innerHTML =
+          quizAttempts.length > 0 ? html : "<p>No quiz attempts yet.</p>";
+      }
+
+      // Helper Functions
+      function getScoreClass(score) {
+        if (score >= 80) return "excellent";
+        if (score >= 60) return "good";
+        if (score >= 40) return "average";
+        return "poor";
+      }
+
+      function getPerformanceText(score) {
+        if (score >= 80) return "Excellent";
+        if (score >= 60) return "Good";
+        if (score >= 40) return "Average";
+        return "Needs Improvement";
+      }
+
+      // AI Teacher Assistant helper functions will be inserted before init
+
+      // AI Teacher Assistant: generate teaching/assessment questions for a topic
+      async function generateTeachingAssistant() {
+        const topic = document.getElementById("aiTopic").value || "";
+        const numQuestions =
+          parseInt(document.getElementById("aiTeachNum").value) || 5;
+        const difficulty =
+          document.getElementById("aiTeachDifficulty").value || "medium";
+        const respEl = document.getElementById("aiTeacherResponse");
+        const resultsEl = document.getElementById("aiTeacherResults");
+        respEl.textContent = "Generating questions...";
+        resultsEl.innerHTML = "";
+
+        if (!topic.trim()) {
+          respEl.textContent = "Please enter a topic.";
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/gen_ai/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              prompt: `Generate ${numQuestions} ${difficulty} questions for topic: ${topic}`,
+              num_questions: numQuestions,
+              department:
+                document.getElementById("quizDepartment") ?
+                  document.getElementById("quizDepartment").value
+                : "All",
+              difficulty,
+            }),
+          });
+          const data = await res.json();
+          if (!data.success) {
+            respEl.textContent =
+              "AI generation failed: " +
+              (data.message || "Unknown error") +
+              (data.detail ? " — " + data.detail : "");
+            return;
+          }
+
+          let quiz = data.quiz || null;
+          if (!quiz && data.raw) {
+            try {
+              quiz = JSON.parse(data.raw);
+            } catch (e) {
+              /* ignore */
+            }
+          }
+          if (!quiz) {
+            respEl.textContent = "AI returned unparseable output.";
+            resultsEl.textContent = data.raw || JSON.stringify(data);
+            return;
+          }
+
+          respEl.textContent =
+            "Generated questions. Review below or use the buttons to add/save.";
+
+          window.lastGeneratedQuiz = quiz;
+
+          let html = `<h4 style="margin:6px 0 8px 0;color:#eaeaea">${quiz.title || "Generated Questions"}</h4>`;
+          html += `<p style="color:#9d00ff;margin:0 0 10px 0">${quiz.description || ""}</p>`;
+          html += "<ol>";
+          (quiz.questions || []).forEach((q) => {
+            html += `<li style="margin-bottom:8px;"><strong>${q.question}</strong>`;
+            if (q.options && q.options.length) {
+              html += '<ul style="margin:6px 0 0 18px;">';
+              q.options.forEach((opt) => (html += `<li>${opt}</li>`));
+              html += "</ul>";
+            }
+            html += "</li>";
+          });
+          html += "</ol>";
+          html += `<div style="display:flex;gap:8px;margin-top:8px;"><button class="btn" id="aiAddToCreate">Add to Create Quiz</button><button class="btn btn-success" id="aiSaveQuiz">Save as Quiz</button></div>`;
+
+          resultsEl.innerHTML = html;
+
+          document
+            .getElementById("aiAddToCreate")
+            .addEventListener("click", () => addGeneratedToCreateQuiz());
+          document
+            .getElementById("aiSaveQuiz")
+            .addEventListener("click", () => saveGeneratedAsQuiz());
+        } catch (err) {
+          console.error(err);
+          respEl.textContent = "Error calling AI service.";
+        }
+      }
+
+      // Add generated quiz JSON into the Create Quiz form for editing
+      function addGeneratedToCreateQuiz() {
+        const quiz = window.lastGeneratedQuiz;
+        if (!quiz) {
+          alert("No generated quiz available.");
+          return;
+        }
+        try {
+          document.getElementById("quizTitle").value = quiz.title || "";
+          document.getElementById("quizDescription").value =
+            quiz.description || "";
+          if (document.getElementById("quizDepartment"))
+            document.getElementById("quizDepartment").value =
+              quiz.department || "All";
+          if (document.getElementById("quizDuration"))
+            document.getElementById("quizDuration").value = quiz.duration || 30;
+          document.getElementById("questionsContainer").innerHTML = "";
+          questionCount = 0;
+          (quiz.questions || []).forEach((q) => {
+            addQuestion();
+            const builders = document.querySelectorAll(".question-builder");
+            const qb = builders[builders.length - 1];
+            if (!qb) return;
+            const qtext = qb.querySelector(".question-text");
+            const opts = qb.querySelectorAll(".option");
+            const correctSel = qb.querySelector(".correct-answer");
+            if (qtext) qtext.value = q.question || "";
+            for (let i = 0; i < 4; i++) {
+              if (opts[i])
+                opts[i].value = q.options && q.options[i] ? q.options[i] : "";
+            }
+            if (correctSel && typeof q.correctAnswer !== "undefined")
+              correctSel.value = String(q.correctAnswer);
+          });
+          switchTab("createQuiz");
+        } catch (e) {
+          console.error(e);
+          alert("Failed to add generated questions to create form.");
+        }
+      }
+
+      // Save generated quiz directly into local quizzes list
+      function saveGeneratedAsQuiz() {
+        const quiz = window.lastGeneratedQuiz;
+        if (!quiz) {
+          alert("No generated quiz available.");
+          return;
+        }
+        try {
+          const newQuiz = {
+            id: "QZ" + Date.now(),
+            title:
+              quiz.title ||
+              "Quiz on " +
+                (document.getElementById("aiTopic").value || "Topic"),
+            description: quiz.description || "",
+            department:
+              quiz.department ||
+              (document.getElementById("quizDepartment") ?
+                document.getElementById("quizDepartment").value
+              : "All"),
+            duration: quiz.duration || 30,
+            questions: quiz.questions || [],
+            createdBy: currentUser ? currentUser.name : "Staff",
+            createdById: currentUser ? currentUser.id : null,
+            createdAt: new Date().toISOString(),
+          };
+          quizzes.push(newQuiz);
+          localStorage.setItem("quizzes", JSON.stringify(quizzes));
+          alert("Generated quiz saved.");
+          loadStaffQuizzes();
+        } catch (e) {
+          console.error(e);
+          alert("Failed to save generated quiz.");
+        }
+      }
+
+      // Initialize - Load admin dashboard if admin is logged in
+      window.addEventListener("load", () => {
+        // Check if there's a logged in user in session storage
+        const savedUser = sessionStorage.getItem("currentUser");
+        if (savedUser) {
+          currentUser = JSON.parse(savedUser);
+          if (currentUser.role === "admin") {
+            loadAdminDashboard();
+            showPage("adminDashboard");
+          } else if (currentUser.role === "student") {
+            loadStudentDashboard();
+            showPage("studentDashboard");
+          } else if (currentUser.role === "staff") {
+            loadStaffDashboard();
+            showPage("staffDashboard");
+          }
+        }
+      });
+
+      // Save current user to session storage when logging in
+      const originalLoginStudent = loginStudent;
+      loginStudent = function (event) {
+        originalLoginStudent(event);
+        if (currentUser) {
+          sessionStorage.setItem("currentUser", JSON.stringify(currentUser));
+        }
+      };
+
+      const originalLoginStaff = loginStaff;
+      loginStaff = function (event) {
+        originalLoginStaff(event);
+        if (currentUser) {
+          sessionStorage.setItem("currentUser", JSON.stringify(currentUser));
+        }
+      };
+
+      const originalLoginAdmin = loginAdmin;
+      loginAdmin = function (event) {
+        originalLoginAdmin(event);
+        if (currentUser) {
+          sessionStorage.setItem("currentUser", JSON.stringify(currentUser));
+        }
+      };
+
+      const originalLogout = logout;
+      logout = function () {
+        sessionStorage.removeItem("currentUser");
+        originalLogout();
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+﻿__pycache__/
+*.pyc
+myenv/
+mydb.db
+.env
+*.db
